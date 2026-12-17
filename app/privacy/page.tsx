@@ -1,0 +1,6 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+export const metadata: Metadata = { title: 'Privacy — Daylo' };
+export default function Privacy() {
+  return <main className="legal wrap"><Link href="/" className="back">← Back to Daylo</Link><h1>Privacy information</h1><p className="notice">Draft for owner review — not a finalized privacy policy.</p><h2>Personal content</h2><p>Daylo is designed for personal diary entries, tasks, notes and money management. The app is intended to work offline, with content stored on your device.</p><h2>Optional cloud backup</h2><p>Daylo includes optional Google Drive backup. Backup behavior, permissions, data access and retention must be verified against the released Android app before this policy is published.</p><h2>This website</h2><p>This website is a static product information site. It does not include an account system, database or contact form. The final policy must also identify the hosting provider, any analytics, and the verified support contact.</p><h2>Data controls</h2><p>Review the app’s backup and storage settings before deleting or restoring content. Confirm the final retention and deletion procedures with the app owner.</p></main>;
+}
