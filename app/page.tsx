@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { supportEmail } from './support';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -21,8 +22,6 @@ function safeUrl(value?: string) {
   try { const url = new URL(value); return url.protocol === 'https:' ? url.href : ''; } catch { return ''; }
 }
 const apk = safeUrl(process.env.NEXT_PUBLIC_APK_URL);
-const support = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim();
-const supportEmail = support && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(support) ? support : '';
 const nav = [{ title: 'Features', href: '#features' }, { title: 'Privacy', href: '/privacy/' }, { title: 'Terms', href: '/terms/' }, { title: 'Contact', href: '#contact' }];
 
 function Brand() { return <Link href="/" className="brand" aria-label="Daylo home"><span className="brand-icon"><BookOpen size={36} strokeWidth={1.8}/><i/></span>Daylo</Link>; }
@@ -67,7 +66,7 @@ export default function Home() {
       <div><h2>Bring your day together.</h2><p>Daylo for Android · Android 7 or later</p><p className="availability">{apk ? 'Download the APK from the official release link.' : 'The public APK download link has not been published yet.'}</p></div>
       {apk ? <a href={apk} className="primary-button"><ArrowDownToLine/> Download APK</a> : <span className="unavailable" aria-live="polite"><ArrowDownToLine size={20}/> Download coming soon</span>}
     </section>
-    <section id="contact" className="contact wrap"><Mail size={30} className="lilac"/><div><h2>Contact & support</h2><p>{supportEmail ? 'Questions, feedback or help with Daylo?' : 'The official support email has not been published yet.'}</p>{supportEmail && <a href={'mailto:'+supportEmail}>{supportEmail} <ArrowUpRight size={16}/></a>}</div></section>
+    <section id="contact" className="contact wrap"><Mail size={30} className="lilac"/><div><h2>Contact & support</h2><p>Questions, feedback or help with Daylo?</p><a href={'mailto:'+supportEmail}>{supportEmail} <ArrowUpRight size={16}/></a></div></section>
     <footer className="footer wrap"><Brand/><p>© {new Date().getFullYear()} Daylo</p><div><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></footer>
   </>;
 }

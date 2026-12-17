@@ -18,13 +18,15 @@ test('landing page, responsive layout, assets and links', async ({ page }, testI
   await page.getByRole('link', { name: 'Download for Android' }).click();
   await expect(page.getByText('Download coming soon')).toBeVisible();
   await expect(page.getByText('The public APK download link has not been published yet.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'suneraimasha3@gmail.com' })).toHaveAttribute('href', 'mailto:suneraimasha3@gmail.com');
   expect(errors).toEqual([]);
 });
 test('privacy and terms routes return and navigate home', async ({ page }) => {
-  for (const [route, title] of [['/privacy/', 'Privacy information'], ['/terms/', 'Terms information']]) {
+  for (const [route, title] of [['/privacy/', 'Privacy Policy'], ['/terms/', 'Terms of Use']]) {
     const response = await page.goto(route);
     expect(response?.ok()).toBeTruthy();
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'suneraimasha3@gmail.com' })).toHaveAttribute('href', 'mailto:suneraimasha3@gmail.com');
     await page.getByRole('link', { name: 'Back to Daylo' }).click();
     await expect(page.getByRole('heading', { name: 'Your day, all in one place.' })).toBeVisible();
   }
