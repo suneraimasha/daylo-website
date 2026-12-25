@@ -9,15 +9,19 @@ test('landing page, responsive layout, assets and links', async ({ page }, testI
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
   const assets = ['/images/twilight.webp', '/images/daylo-screens.png', '/images/finance-preview.png'];
   for (const asset of assets) expect((await page.request.get(asset)).ok()).toBeTruthy();
+  const apk = 'https://github.com/suneraimasha/daylo-website/releases/download/v2.1.2/Daylo-v2.1.2.apk';
   if (testInfo.project.name === 'mobile') {
     await page.getByRole('button', { name: 'Open menu' }).click();
     await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeVisible();
+    await expect(page.locator('#mobile-nav a').last()).toHaveAttribute('href', apk);
     await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Features' }).click();
     await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toHaveCount(0);
   }
-  await page.getByRole('link', { name: 'Download for Android' }).click();
-  await expect(page.getByText('Download coming soon')).toBeVisible();
-  await expect(page.getByText('The public APK download link has not been published yet.')).toBeVisible();
+  for (const selector of ['.header-download', '.hero .primary-button', '#download .primary-button']) {
+    await expect(page.locator(selector)).toHaveAttribute('href', apk);
+  }
+  await expect(page.getByText('Download coming soon')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Release notes and SHA-256/ })).toHaveAttribute('href', 'https://github.com/suneraimasha/daylo-website/releases/tag/v2.1.2');
   await expect(page.getByRole('link', { name: 'suneraimasha3@gmail.com' })).toHaveAttribute('href', 'mailto:suneraimasha3@gmail.com');
   expect(errors).toEqual([]);
 });

@@ -21,7 +21,8 @@ function safeUrl(value?: string) {
   if (!value) return '';
   try { const url = new URL(value); return url.protocol === 'https:' ? url.href : ''; } catch { return ''; }
 }
-const apk = safeUrl(process.env.NEXT_PUBLIC_APK_URL);
+const releaseApk = 'https://github.com/suneraimasha/daylo-website/releases/download/v2.1.2/Daylo-v2.1.2.apk';
+const apk = safeUrl(process.env.NEXT_PUBLIC_APK_URL?.trim() || releaseApk);
 const nav = [{ title: 'Features', href: '#features' }, { title: 'Privacy', href: '/privacy/' }, { title: 'Terms', href: '/terms/' }, { title: 'Contact', href: '#contact' }];
 
 function Brand() { return <Link href="/" className="brand" aria-label="Daylo home"><span className="brand-icon"><BookOpen size={36} strokeWidth={1.8}/><i/></span>Daylo</Link>; }
@@ -44,7 +45,7 @@ export default function Home() {
             <h1 id="hero-title">Your day,<br/><span>all in one place.</span></h1>
             <p>Write your diary, plan your tasks, and<br className="desktop-break"/> track your money with Daylo.</p>
             <a className="primary-button" href={apk || '#download'}><Smartphone size={26} strokeWidth={2.4}/> Download for Android</a>
-            <div className="release-meta">Android 7+</div>
+            <div className="release-meta">{apk === releaseApk ? 'v2.1.2 · 69.58 MB · Android 7+' : 'Android 7+'}</div>
           </motion.div>
           <motion.div className="device-stage" {...fade} aria-label="Daylo Home and Finance app design previews">
             <div className="device finance-device"><Image src="/images/finance-preview.png" alt="Finance design preview with income, expenses, budgets and reports" fill sizes="(max-width: 700px) 42vw, 24vw" priority/></div>
@@ -63,7 +64,7 @@ export default function Home() {
       <figure className="preview-figure"><Image src="/images/daylo-screens.png" alt="Illustrative Home, Diary, Planner and Settings app screens" width={1774} height={887} sizes="(max-width: 768px) 95vw, 1000px"/><figcaption>Daylo app design previews; actual screens may differ.</figcaption></figure>
     </section>
     <section id="download" className="download-section wrap">
-      <div><h2>Bring your day together.</h2><p>Daylo for Android · Android 7 or later</p><p className="availability">{apk ? 'Download the APK from the official release link.' : 'The public APK download link has not been published yet.'}</p></div>
+      <div><h2>Bring your day together.</h2><p>Daylo for Android · Android 7 or later</p><p className="availability">{apk === releaseApk ? <a href="https://github.com/suneraimasha/daylo-website/releases/tag/v2.1.2">Release notes and SHA-256 checksum ↗</a> : apk ? 'Download the APK from the official release link.' : 'Downloads are temporarily unavailable.'}</p></div>
       {apk ? <a href={apk} className="primary-button"><ArrowDownToLine/> Download APK</a> : <span className="unavailable" aria-live="polite"><ArrowDownToLine size={20}/> Download coming soon</span>}
     </section>
     <section id="contact" className="contact wrap"><Mail size={30} className="lilac"/><div><h2>Contact & support</h2><p>Questions, feedback or help with Daylo?</p><a href={'mailto:'+supportEmail}>{supportEmail} <ArrowUpRight size={16}/></a></div></section>
