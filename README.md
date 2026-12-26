@@ -12,7 +12,8 @@ npm run build
 Static export: `out/`. Vercel: import this repository, select Next.js, use default build settings, and set environment variables from `.env.example`. Set Node 22+.
 
 ## Android downloads
-- The default download is the signed v2.1.2 APK from GitHub Releases. For a future release, update the version, file size, URLs and tests together. NEXT_PUBLIC_APK_URL can override the default with an HTTPS URL or pause downloads with `disabled`. Rebuild after changing it. The published support address is maintained in `app/support.ts`.
+- On each load the site requests the latest stable GitHub release. Use a vX.Y.Z tag with Daylo-vX.Y.Z.apk and apk-sha256.txt. GitHub must return a SHA-256 asset digest. No website edit or redeployment is needed when publishing a new APK. If the API is unavailable, links lead to the latest release page.
+- NEXT_PUBLIC_APK_URL overrides this behavior with a specific HTTPS URL or pauses downloads with disabled. Rebuild only when changing this override. The support address lives in app/support.ts.
 - Replace illustrative UI designs with approved real screenshots if available.
 - Review the published privacy policy and terms against the final shipped app, hosting settings, and developer contact before changing OAuth or distributing the APK.
 - Change metadata robots to index/follow only after final approval.

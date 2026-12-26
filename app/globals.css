@@ -58,3 +58,7 @@ h1,h2,h3,p { margin:0; }
 @media(prefers-reduced-motion:reduce) { html{scroll-behavior:auto} *{transition:none!important} }
 
 .legal p a { color:var(--lilac); text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; }
+
+.checksum { margin-top: .75rem; max-width: min(28rem, 100%); font-size: .9rem; }
+.checksum summary { cursor: pointer; }
+.checksum code { display: block; margin-top: .5rem; overflow-wrap: anywhere; }

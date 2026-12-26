@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { latestApi, latestPage, officialRelease } from './release';
 import { supportEmail } from './support';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -21,13 +22,25 @@ function safeUrl(value?: string) {
   if (!value) return '';
   try { const url = new URL(value); return url.protocol === 'https:' ? url.href : ''; } catch { return ''; }
 }
-const releaseApk = 'https://github.com/suneraimasha/daylo-website/releases/download/v2.1.2/Daylo-v2.1.2.apk';
-const apk = safeUrl(process.env.NEXT_PUBLIC_APK_URL?.trim() || releaseApk);
+const override = process.env.NEXT_PUBLIC_APK_URL?.trim();
 const nav = [{ title: 'Features', href: '#features' }, { title: 'Privacy', href: '/privacy/' }, { title: 'Terms', href: '/terms/' }, { title: 'Contact', href: '#contact' }];
 
 function Brand() { return <Link href="/" className="brand" aria-label="Daylo home"><span className="brand-icon"><BookOpen size={36} strokeWidth={1.8}/><i/></span>Daylo</Link>; }
 export default function Home() {
   const [menu, setMenu] = useState(false);
+  const [release, setRelease] = useState<ReturnType<typeof officialRelease>>(null);
+  useEffect(() => {
+    if (override) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    fetch(latestApi, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => { if (!controller.signal.aborted) setRelease(officialRelease(data)); })
+      .catch(() => { /* The latest release page works even when the API is unavailable. */ })
+      .finally(() => clearTimeout(timer));
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, []);
+  const apk = override ? safeUrl(override) : release?.url || latestPage;
   const reduceMotion = useReducedMotion();
   const fade = reduceMotion ? {} : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: .55 } };
   return <>
@@ -45,7 +58,7 @@ export default function Home() {
             <h1 id="hero-title">Your day,<br/><span>all in one place.</span></h1>
             <p>Write your diary, plan your tasks, and<br className="desktop-break"/> track your money with Daylo.</p>
             <a className="primary-button" href={apk || '#download'}><Smartphone size={26} strokeWidth={2.4}/> Download for Android</a>
-            <div className="release-meta">{apk === releaseApk ? 'v2.1.2 · 69.58 MB · Android 7+' : 'Android 7+'}</div>
+            <div className="release-meta">{release ? `${release.tag} · ${release.size} MB · Android 7+` : 'Android 7+'}</div>
           </motion.div>
           <motion.div className="device-stage" {...fade} aria-label="Daylo Home and Finance app design previews">
             <div className="device finance-device"><Image src="/images/finance-preview.png" alt="Finance design preview with income, expenses, budgets and reports" fill sizes="(max-width: 700px) 42vw, 24vw" priority/></div>
@@ -64,7 +77,9 @@ export default function Home() {
       <figure className="preview-figure"><Image src="/images/daylo-screens.png" alt="Illustrative Home, Diary, Planner and Settings app screens" width={1774} height={887} sizes="(max-width: 768px) 95vw, 1000px"/><figcaption>Daylo app design previews; actual screens may differ.</figcaption></figure>
     </section>
     <section id="download" className="download-section wrap">
-      <div><h2>Bring your day together.</h2><p>Daylo for Android · Android 7 or later</p><p className="availability">{apk === releaseApk ? <a href="https://github.com/suneraimasha/daylo-website/releases/tag/v2.1.2">Release notes and SHA-256 checksum ↗</a> : apk ? 'Download the APK from the official release link.' : 'Downloads are temporarily unavailable.'}</p></div>
+      <div><h2>Bring your day together.</h2><p>Daylo for Android · Android 7 or later</p><p className="availability">{!override ? <a href={release?.notes || latestPage}>Release notes and SHA-256 checksum ↗</a> : apk ? 'Download the APK from the official release link.' : 'Downloads are temporarily unavailable.'}</p>
+        {release && <details className="checksum"><summary>Show APK SHA-256</summary><code>{release.sha}</code></details>}
+      </div>
       {apk ? <a href={apk} className="primary-button"><ArrowDownToLine/> Download APK</a> : <span className="unavailable" aria-live="polite"><ArrowDownToLine size={20}/> Download coming soon</span>}
     </section>
     <section id="contact" className="contact wrap"><Mail size={30} className="lilac"/><div><h2>Contact & support</h2><p>Questions, feedback or help with Daylo?</p><a href={'mailto:'+supportEmail}>{supportEmail} <ArrowUpRight size={16}/></a></div></section>
